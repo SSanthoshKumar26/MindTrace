@@ -12,7 +12,7 @@ const refreshCookie = 'mt_refresh';
 function cookieOptions(httpOnly) {
   return {
     httpOnly,
-    secure: env.NODE_ENV === 'production',
+    secure: env.NODE_ENV === 'production' || env.COOKIE_SAME_SITE === 'none',
     sameSite: env.COOKIE_SAME_SITE,
     path: '/',
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
