@@ -1,0 +1,17 @@
+node_modules/
+frontend/dist/
+backend/dist/
+dist/
+coverage/
+backend/coverage/
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+
+# Local editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,51 @@
+{
+  "board": "CBSE",
+  "curriculumYear": "2026-27",
+  "sourceUrl": "https://cbseacademic.nic.in/curriculum_2027.html",
+  "classes": {
+    "9": {
+      "Mathematics": [
+        "Number System", "Introduction to Polynomials", "Sequences and Progressions", "Exploring Algebraic Identities", "Linear Equations in Two Variables", "Coordinate Geometry", "Introduction to Euclid's Geometry: Axioms and Postulates", "Lines and Angles", "Triangles: Congruence Theorems", "Quadrilaterals", "Circles", "Area and Perimeter", "Surface Area and Volume", "Statistics", "Introduction to Probability"
+      ],
+      "Mathematics Advanced": [
+        "Sets", "Logarithms", "Relations and Functions", "Coordinate Geometry", "Combinatorics", "Exploring some more Progressions"
+      ],
+      "Science": [
+        "Cell", "Tissues", "Motion", "Exploring Mixtures and their Separation", "Force and Laws of Motion", "Work, Energy and Simple Machines", "Atoms and Molecules", "Structure of an Atom", "Sound", "Reproduction", "Diversity", "Earth as a System: Energy, Matter & Life"
+      ],
+      "Science Advanced": [
+        "Measurement – Foundation of Science", "Understanding Motion through Experience", "Newton's Laws of Motion", "The Geometry of Power – Advanced Simple Machines", "Work and Energy", "Structure of Atom", "Chemical Bonding", "Mixtures and Separation of Mixtures", "Microscope and Microscopy", "Engineering Life: Miracles in Biotechnology"
+      ]
+    },
+    "10": {
+      "Mathematics": [
+        "Real Numbers", "Polynomials", "Pair of Linear Equations in Two Variables", "Quadratic Equations", "Arithmetic Progressions", "Coordinate Geometry", "Triangles", "Circles", "Introduction to Trigonometry", "Some Applications of Trigonometry", "Areas Related to Circles", "Surface Areas and Volumes", "Statistics", "Probability"
+      ],
+      "Science": [
+        "Chemical Reactions and Equations", "Periodic Classification of Elements", "Acids, Bases and Salts", "Metals and Non-metals", "Carbon and its Compounds", "Life Processes", "Control and Coordination", "How do Organisms Reproduce?", "Heredity and Evolution", "Light: Reflection and Refraction", "The Human Eye and the Colourful World", "Electricity", "Magnetic Effects of Electric Current", "Our Environment"
+      ]
+    },
+    "11": {
+      "Physics": [
+        "Units and Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Work, Energy and Power", "System of Particles and Rotational Motion", "Gravitation", "Mechanical Properties of Solids", "Mechanical Properties of Fluids", "Thermal Properties of Matter", "Thermodynamics", "Kinetic Theory", "Oscillations", "Waves"
+      ],
+      "Chemistry": [
+        "Some Basic Concepts of Chemistry", "Structure of Atom", "Classification of Elements and Periodicity in Properties", "Chemical Bonding and Molecular Structure", "Chemical Thermodynamics", "Equilibrium", "Redox Reactions", "Organic Chemistry: Some Basic Principles and Techniques", "Hydrocarbons"
+      ],
+      "Mathematics": [
+        "Sets", "Relations and Functions", "Trigonometric Functions", "Complex Numbers and Quadratic Equations", "Linear Inequalities", "Permutations and Combinations", "Binomial Theorem", "Sequence and Series", "Straight Lines", "Conic Sections", "Introduction to Three-dimensional Geometry", "Limits and Derivatives", "Statistics", "Probability"
+      ]
+    },
+    "12": {
+      "Physics": [
+        "Electric Charges and Fields", "Electrostatic Potential and Capacitance", "Current Electricity", "Moving Charges and Magnetism", "Magnetism and Matter", "Electromagnetic Induction", "Alternating Current", "Electromagnetic Waves", "Ray Optics and Optical Instruments", "Wave Optics", "Dual Nature of Radiation and Matter", "Atoms", "Nuclei", "Semiconductor Electronics: Materials, Devices and Simple Circuits"
+      ],
+      "Chemistry": [
+        "Solutions", "Electrochemistry", "Chemical Kinetics", "d- and f-Block Elements", "Coordination Compounds", "Haloalkanes and Haloarenes", "Alcohols, Phenols and Ethers", "Aldehydes, Ketones and Carboxylic Acids", "Amines", "Biomolecules"
+      ],
+      "Mathematics": [
+        "Relations and Functions", "Inverse Trigonometric Functions", "Matrices", "Determinants", "Continuity and Differentiability", "Applications of Derivatives", "Integrals", "Applications of Integrals", "Differential Equations", "Vector Algebra", "Three-dimensional Geometry", "Linear Programming", "Probability"
+      ]
+    }
+  }
+}

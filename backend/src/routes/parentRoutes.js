@@ -1,0 +1,13 @@
+const express = require('express');
+const { authenticate, authorize } = require('../middleware/auth');
+const c = require('../controllers/learningController');
+const { asyncHandler } = require('../utils/asyncHandler');
+const router = express.Router();
+router.use(authenticate, authorize('parent'));
+router.get('/children', asyncHandler(c.parentChildren));
+router.get('/consents', asyncHandler(c.parentConsents));
+router.get('/subscription', asyncHandler(c.parentSubscriptions));
+router.post('/link-requests', asyncHandler(c.requestParentLink));
+router.get('/children/:studentId/progress', asyncHandler(c.parentProgress));
+router.get('/children/:studentId/reports/weekly', asyncHandler(c.parentWeeklyReport));
+module.exports = router;

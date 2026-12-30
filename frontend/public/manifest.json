@@ -1,0 +1,16 @@
+{
+  "name": "MindTrace",
+  "short_name": "MindTrace",
+  "description": "AI Mistake Notebook & Exam Readiness Intelligence Console",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0B1018",
+  "theme_color": "#0B1018",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
