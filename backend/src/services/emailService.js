@@ -2,61 +2,62 @@ const { env } = require('../config/env');
 
 let testTransport = null;
 
-async function deliverEmail({ to, subject, html, text, templateId, templateParams = {} }) {
-  if (testTransport) return testTransport({ to, subject, html, text });
-  if (env.EMAIL_PROVIDER === 'console' && env.NODE_ENV !== 'production') {
-    console.info(`[dev-email] ${subject} for ${to}\n${text}`);
-    return;
-  }
-  if (env.EMAIL_PROVIDER === 'emailjs') {
-    const required = [env.EMAILJS_SERVICE_ID, env.EMAILJS_PUBLIC_KEY, env.EMAILJS_PRIVATE_KEY, templateId];
-    if (required.some((value) => !value)) throw new Error('EmailJS delivery is missing service, key, or template configuration.');
-    const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        service_id: env.EMAILJS_SERVICE_ID,
-        template_id: templateId,
-        user_id: env.EMAILJS_PUBLIC_KEY,
-        accessToken: env.EMAILJS_PRIVATE_KEY,
-        // EmailJS templates commonly name the recipient variable either
-        // `to_email` or `email`; provide both so either configured template
-        // resolves the account address instead of submitting an empty To field.
-        template_params: { to_email: to, email: to, user_email: to, recipient_email: to, ...templateParams },
-      }),
-    });
-    if (!response.ok) {
-      const detail = await response.text();
-      let message = '';
-      try {
-        const payload = JSON.parse(detail);
-        message = typeof payload === 'string' ? payload : payload.message || payload.text || '';
-      } catch {
-        message = detail;
-      }
-      // Keep provider diagnostics useful without logging recipient addresses or OTPs.
-      message = String(message)
-        .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
-        .replace(/\b\d{4,8}\b/g, '[code]')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, 300);
-      throw new Error(`EmailJS returned ${response.status}${message ? `: ${message}` : '.'}`);
-    }
-    return;
-  }
-  if (env.EMAIL_PROVIDER !== 'resend' || !env.RESEND_API_KEY || !env.EMAIL_FROM) {
-    throw new Error('Email delivery is not configured.');
-  }
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject, html, text }),
+async function deliverEmail({ to, subject, html, text, templateId, templateParams = {}, requestId = 'unavailable' }) {
+  const provider = testTransport ? 'test' : env.EMAIL_PROVIDER;
+  const log = (status, details = {}) => console.info('[email-delivery]', {
+    requestId, provider, status, ...details,
   });
-  if (!response.ok) throw new Error(`Email provider returned ${response.status}.`);
+  try {
+    if (testTransport) {
+      await testTransport({ to, subject, html, text });
+      log('success', { providerResponse: 'accepted-by-test-transport' });
+      return;
+    }
+    if (env.EMAIL_PROVIDER === 'console' && env.NODE_ENV !== 'production') {
+      console.info(`[dev-email] ${subject} for ${to}\n${text}`);
+      log('success', { providerResponse: 'written-to-development-console' });
+      return;
+    }
+    if (env.EMAIL_PROVIDER === 'emailjs') {
+      const required = [env.EMAILJS_SERVICE_ID, env.EMAILJS_PUBLIC_KEY, env.EMAILJS_PRIVATE_KEY, templateId];
+      if (required.some((value) => !value)) throw Object.assign(new Error('EmailJS configuration is incomplete.'), { code: 'EMAILJS_CONFIG_MISSING' });
+      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: env.EMAILJS_SERVICE_ID,
+          template_id: templateId,
+          user_id: env.EMAILJS_PUBLIC_KEY,
+          accessToken: env.EMAILJS_PRIVATE_KEY,
+          template_params: { to_email: to, email: to, user_email: to, recipient_email: to, ...templateParams },
+        }),
+      });
+      const providerResponse = (await response.text()).trim().slice(0, 80) || (response.ok ? 'accepted' : 'empty-response');
+      if (!response.ok) throw Object.assign(new Error('EmailJS rejected the send request.'), { statusCode: response.status, code: `EMAILJS_HTTP_${response.status}` });
+      log('success', { statusCode: response.status, providerResponse: /^[\w .-]+$/.test(providerResponse) ? providerResponse : 'accepted' });
+      return;
+    }
+    if (env.EMAIL_PROVIDER !== 'resend' || !env.RESEND_API_KEY || !env.EMAIL_FROM) {
+      throw Object.assign(new Error('Email delivery is not configured.'), { code: 'EMAIL_PROVIDER_CONFIG_MISSING' });
+    }
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject, html, text }),
+    });
+    const providerBody = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error('Resend rejected the send request.'), { statusCode: response.status, code: `RESEND_HTTP_${response.status}` });
+    log('success', { statusCode: response.status, providerResponse: providerBody.id ? 'accepted-with-id' : 'accepted' });
+  } catch (error) {
+    const errorCode = /^[A-Z0-9_.-]{1,64}$/i.test(String(error.code || ''))
+      ? String(error.code)
+      : (error.statusCode ? `${provider.toUpperCase()}_HTTP_${error.statusCode}` : 'PROVIDER_REQUEST_FAILED');
+    log('failure', { statusCode: Number.isInteger(error.statusCode) ? error.statusCode : undefined, errorCode });
+    throw new Error(`Email delivery failed (${errorCode}).`);
+  }
 }
 
-async function sendVerificationEmail(user, otp) {
+async function sendVerificationEmail(user, otp, requestId) {
   await deliverEmail({
     to: user.email,
     subject: 'Your MindTrace email verification code',
@@ -64,10 +65,11 @@ async function sendVerificationEmail(user, otp) {
     text: `Your MindTrace email verification code is ${otp}. It expires in 10 minutes.`,
     templateId: env.EMAILJS_VERIFICATION_TEMPLATE_ID,
     templateParams: { user_name: user.name, otp, expiry: '10 minutes' },
+    requestId,
   });
 }
 
-async function sendPasswordResetEmail(user, otp) {
+async function sendPasswordResetEmail(user, otp, requestId) {
   await deliverEmail({
     to: user.email,
     subject: 'Your MindTrace password reset code',
@@ -75,6 +77,7 @@ async function sendPasswordResetEmail(user, otp) {
     text: `Your MindTrace password reset code is ${otp}. It expires in 10 minutes. If you did not request a password reset, you can ignore this email.`,
     templateId: env.EMAILJS_PASSWORD_RESET_TEMPLATE_ID,
     templateParams: { user_name: user.name, otp, expiry: '10 minutes' },
+    requestId,
   });
 }
 

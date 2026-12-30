@@ -13,11 +13,17 @@ const parentRoutes = require('./routes/parentRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const { openapi } = require('./docs/openapi');
 const mongoose = require('mongoose');
+const { randomUUID } = require('node:crypto');
 
 function createApp() {
   const app = express();
-  if (env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
+  if (env.TRUST_PROXY_HOPS > 0) app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    req.requestId = randomUUID();
+    res.setHeader('X-Request-ID', req.requestId);
+    next();
+  });
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {

@@ -35,7 +35,7 @@ function metadataFromRequest(req) {
 
 async function register(req, res, next) {
   try {
-    const result = await authService.register(req.body);
+    const result = await authService.register(req.body, req.requestId);
     res.status(201).json({ data: result });
   } catch (error) { next(error); }
 }
@@ -95,12 +95,12 @@ async function verifyEmail(req, res, next) {
 }
 
 async function resendVerification(req, res, next) {
-  try { res.json({ data: await authService.resendVerification(req.body.email) }); }
+  try { res.json({ data: await authService.resendVerification(req.body.email, req.requestId) }); }
   catch (error) { next(error); }
 }
 
 async function forgotPassword(req, res, next) {
-  try { res.json({ data: await authService.requestPasswordReset(req.body.email) }); }
+  try { res.json({ data: await authService.requestPasswordReset(req.body.email, req.requestId) }); }
   catch (error) { next(error); }
 }
 

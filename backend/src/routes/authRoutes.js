@@ -6,7 +6,17 @@ const { validateBody } = require('../middleware/validate');
 const { registerSchema, loginSchema, emailOtpSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema } = require('../validators/authValidators');
 
 const router = express.Router();
-const limiter = (max, windowMs = 15 * 60 * 1000) => rateLimit({ windowMs, limit: max, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Please try again later.' } } });
+const limiter = (max, windowMs = 15 * 60 * 1000) => rateLimit({
+  windowMs,
+  limit: max,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Please try again later.' } },
+  handler: (req, res, _next, options) => {
+    console.warn('[auth-rate-limit]', { requestId: req.requestId, method: req.method, path: req.path });
+    res.status(options.statusCode).json(options.message);
+  },
+});
 const loginLimiter = limiter(8);
 const registerLimiter = limiter(5, 60 * 60 * 1000);
 const resetLimiter = limiter(5, 60 * 60 * 1000);

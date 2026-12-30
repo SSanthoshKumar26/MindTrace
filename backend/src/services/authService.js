@@ -25,24 +25,23 @@ function publicUser(user) {
   };
 }
 
-async function createEmailVerification(user) {
+async function createEmailVerification(user, requestId) {
   const otp = createEmailOtp();
   user.emailVerificationTokenHash = hashToken(otp);
   user.emailVerificationExpiresAt = new Date(Date.now() + EMAIL_VERIFY_TTL_MS);
   await user.save();
-  try { await sendVerificationEmail(user, otp); }
+  try { await sendVerificationEmail(user, otp, requestId); }
   catch (error) {
-    console.error('Verification email delivery failed:', error.message);
     throw new AppError(503, 'The account was created, but its verification email could not be sent. Check the email provider configuration or try resending the code.', 'EMAIL_DELIVERY_FAILED');
   }
 }
 
-async function register({ name, email, password, role = 'student' }) {
+async function register({ name, email, password, role = 'student' }, requestId) {
   const normalizedEmail = email.toLowerCase();
   if (await User.exists({ email: normalizedEmail })) throw new AppError(409, 'An account with this email already exists.', 'EMAIL_IN_USE');
   const user = new User({ name, email: normalizedEmail, role, accountStatus: 'active', emailVerified: false });
   await user.setPassword(password);
-  await createEmailVerification(user);
+  await createEmailVerification(user, requestId);
   return { user: publicUser(user), message: 'If this address can be registered, verification instructions will be sent.' };
 }
 
@@ -139,21 +138,21 @@ async function verifyEmail(email, otp) {
   return { user: publicUser(user), role: user.role, message: 'Email verified. You can now sign in.' };
 }
 
-async function resendVerification(email) {
+async function resendVerification(email, requestId) {
   const user = await User.findOne({ email: email.toLowerCase() }).select('+emailVerificationTokenHash +emailVerificationExpiresAt');
-  if (user && !user.emailVerified && user.accountStatus === 'active') await createEmailVerification(user);
+  if (user && !user.emailVerified && user.accountStatus === 'active') await createEmailVerification(user, requestId);
   return { message: 'If the account needs verification, instructions will be sent to its email address.' };
 }
 
-async function requestPasswordReset(email) {
+async function requestPasswordReset(email, requestId) {
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordResetTokenHash +passwordResetExpiresAt');
   if (user && user.accountStatus === 'active') {
     const otp = createEmailOtp();
     user.passwordResetTokenHash = hashToken(otp);
     user.passwordResetExpiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
     await user.save();
-    try { await sendPasswordResetEmail(user, otp); }
-    catch (error) { console.error('Password reset email could not be delivered:', error.message); }
+    try { await sendPasswordResetEmail(user, otp, requestId); }
+    catch { /* Keep the anti-enumeration response; provider failure was logged by emailService. */ }
   }
   return { message: 'If an account exists for that email, password reset instructions will be sent.' };
 }
