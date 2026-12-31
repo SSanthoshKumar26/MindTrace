@@ -11,7 +11,7 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32),
   ACCESS_TOKEN_EXPIRES_IN: z.string().default('15m'),
   REFRESH_TOKEN_EXPIRES_IN: z.string().default('7d'),
-  FRONTEND_URL: z.string().default('http://localhost:5173').transform((value) => value.split(',').map((origin) => origin.trim())).pipe(z.array(z.string().url()).min(1)),
+  FRONTEND_URL: z.string().default('http://localhost:5173').transform((value) => value.split(',').map((origin) => origin.trim())).pipe(z.array(z.string().url()).min(1)).transform((origins) => origins.map((origin) => new URL(origin).origin)),
   BACKEND_URL: z.string().url().default('http://localhost:5000'),
   EMAIL_PROVIDER: z.enum(['resend', 'emailjs', 'console']).default('console'),
   RESEND_API_KEY: z.string().default(''),

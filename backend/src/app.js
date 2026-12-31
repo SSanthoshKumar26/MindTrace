@@ -15,6 +15,9 @@ const { openapi } = require('./docs/openapi');
 const mongoose = require('mongoose');
 const { randomUUID } = require('node:crypto');
 
+const productionFrontendOrigin = 'https://mindtrace-bjkq.onrender.com';
+const allowedFrontendOrigins = new Set([...env.FRONTEND_URL, productionFrontendOrigin]);
+
 function createApp() {
   const app = express();
   if (env.TRUST_PROXY_HOPS > 0) app.set('trust proxy', env.TRUST_PROXY_HOPS);
@@ -35,7 +38,15 @@ function createApp() {
     },
     crossOriginEmbedderPolicy: false,
   }));
-  app.use(cors({ origin: env.FRONTEND_URL, credentials: true, methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'] }));
+  app.use(cors({
+    origin: (requestOrigin, callback) => {
+      if (!requestOrigin) return callback(null, false);
+      return callback(null, allowedFrontendOrigins.has(requestOrigin) ? requestOrigin : false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+  }));
   app.use(express.json({ limit: '16mb', type: 'application/json' }));
   app.use(express.urlencoded({ extended: false, limit: '8kb' }));
   app.use(cookieParser());

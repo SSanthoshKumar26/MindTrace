@@ -4,6 +4,7 @@ process.env.JWT_ACCESS_SECRET = 'test_access_secret_that_is_long_enough_for_test
 process.env.JWT_REFRESH_SECRET = 'test_refresh_secret_that_is_long_enough_for_testing_only';
 process.env.EMAIL_PROVIDER = 'console';
 process.env.TRUST_PROXY = 'true';
+process.env.FRONTEND_URL = 'https://mindtrace-bjkq.onrender.com,http://localhost:5173';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -69,6 +70,56 @@ test.after(async () => {
   setEmailTransportForTests(null);
   await mongoose.disconnect();
   if (mongo) await mongo.stop();
+});
+
+test('CORS reflects approved frontend origins, covers errors, and answers preflight before CSRF', async () => {
+  const productionOrigin = 'https://mindtrace-bjkq.onrender.com';
+  const localOrigin = 'http://localhost:5173';
+
+  const csrfResponse = await request(app)
+    .get('/api/v1/auth/csrf')
+    .set('Origin', productionOrigin)
+    .expect(200);
+  assert.equal(csrfResponse.headers['access-control-allow-origin'], productionOrigin);
+  assert.equal(csrfResponse.headers['access-control-allow-credentials'], 'true');
+
+  const localResponse = await request(app)
+    .get('/api/v1/auth/csrf')
+    .set('Origin', localOrigin)
+    .expect(200);
+  assert.equal(localResponse.headers['access-control-allow-origin'], localOrigin);
+  assert.equal(localResponse.headers['access-control-allow-credentials'], 'true');
+
+  const errorResponse = await request(app)
+    .get('/api/v1/not-a-route')
+    .set('Origin', productionOrigin)
+    .expect(404);
+  assert.equal(errorResponse.headers['access-control-allow-origin'], productionOrigin);
+  assert.equal(errorResponse.headers['access-control-allow-credentials'], 'true');
+
+  const csrfErrorResponse = await request(app)
+    .post('/api/v1/auth/logout')
+    .set('Origin', productionOrigin)
+    .expect(403);
+  assert.equal(csrfErrorResponse.headers['access-control-allow-origin'], productionOrigin);
+  assert.equal(csrfErrorResponse.headers['access-control-allow-credentials'], 'true');
+
+  const preflightResponse = await request(app)
+    .options('/api/v1/auth/login')
+    .set('Origin', productionOrigin)
+    .set('Access-Control-Request-Method', 'POST')
+    .set('Access-Control-Request-Headers', 'content-type,x-csrf-token')
+    .expect(204);
+  assert.equal(preflightResponse.headers['access-control-allow-origin'], productionOrigin);
+  assert.equal(preflightResponse.headers['access-control-allow-credentials'], 'true');
+  assert.match(preflightResponse.headers['access-control-allow-methods'], /POST/);
+  assert.match(preflightResponse.headers['access-control-allow-headers'], /x-csrf-token/i);
+
+  const rejectedOriginResponse = await request(app)
+    .get('/api/v1/auth/csrf')
+    .set('Origin', 'https://unapproved.example')
+    .expect(200);
+  assert.equal(rejectedOriginResponse.headers['access-control-allow-origin'], undefined);
 });
 
 test('registration supports student and parent account types, rejects elevated roles, and sends one-time verification', async () => {
