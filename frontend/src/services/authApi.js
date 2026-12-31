@@ -1,11 +1,12 @@
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
+import { apiUrl } from '@/config/api';
+
 const FRIENDLY_CONNECTION_ERROR = 'We could not connect to the service. Please check your connection and try again.';
 const FRIENDLY_AI_ERROR = 'We could not complete that request right now. Please try again shortly.';
 
 function userSafeErrorMessage(message) {
   const value = String(message || '');
   if (/groq|gemini|provider|api[_ -]?key|\.env|econnrefused|econnreset|network error|unreadable json|model\s*\(/i.test(value)) return FRIENDLY_AI_ERROR;
-  if (/could not reach the api|start the backend|localhost:5000/i.test(value)) return FRIENDLY_CONNECTION_ERROR;
+  if (/could not reach the api|start the backend/i.test(value)) return FRIENDLY_CONNECTION_ERROR;
   return value || 'The request could not be completed. Please try again.';
 }
 let csrfToken = null;
@@ -15,7 +16,7 @@ let refreshPromise = null;
 async function getCsrfToken() {
   if (csrfToken) return csrfToken;
   if (!csrfTokenPromise) {
-    csrfTokenPromise = fetch(`${API_BASE}/auth/csrf`, { credentials: 'include' })
+    csrfTokenPromise = fetch(apiUrl('/auth/csrf'), { credentials: 'include' })
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(userSafeErrorMessage(payload.error?.message || 'Could not start a secure session.'));
@@ -37,7 +38,7 @@ async function requestRaw(path, { method = 'GET', body } = {}) {
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     headers['X-CSRF-Token'] = await getCsrfToken();
   }
-  const response = await fetch(`${API_BASE}${path}`, { method, credentials: 'include', headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
+  const response = await fetch(apiUrl(path), { method, credentials: 'include', headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
   const payload = response.status === 204 ? {} : await response.json().catch(() => ({}));
   return { response, payload };
 }
