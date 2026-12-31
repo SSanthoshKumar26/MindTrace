@@ -335,7 +335,7 @@ body { overflow-x: clip; }
 [data-theme='dark'] .cycle-section,[data-theme='dark'] .revision-section,[data-theme='dark'] .forecast-section,[data-theme='dark'] .plan-section,[data-theme='dark'] .pricing-section { background-color: #191e24; }
 [data-theme='dark'] .premium-footer::after { color: rgb(241 239 232 / .045); }
 @media (max-width: 1180px) and (min-width: 761px) {
-  .marketing-header-inner { padding-inline: 22px; }.marketing-actions { gap: 8px; }.sign-in-link { display: none; }.theme-switch button { width: 24px; }
+  .marketing-header-inner { padding-inline: 22px; }.marketing-actions { gap: 8px; }.theme-switch button { width: 24px; }
   .marketing-nav { gap: 2px; }.marketing-nav-link { padding-inline: 12px; font-size: 12px; }
   .hero-wrap { grid-template-columns: .98fr 1.02fr; gap: 24px; }.hero-copy h1 { font-size: clamp(48px,5vw,63px); }.hero-network { height: 440px; }.network-label { min-width: 112px; padding: 10px; }
 }
@@ -353,6 +353,7 @@ body { overflow-x: clip; }
 .brand-link { position: static; left: auto; top: auto; transform: none; margin-right: auto; }
 .marketing-nav { position: absolute; left: 50%; margin: 0; transform: translateX(-50%); }
 .marketing-actions { margin-left: 0; }
+.mobile-sign-in-link { display: none; }
 .mobile-menu-toggle { display: none; }
 .marketing-header.home-header { position: absolute; top: 0; right: 0; left: 0; z-index: 60; height: 90px; border-bottom: 0; background: transparent; backdrop-filter: none; }
 .home-header .marketing-header-inner { padding-inline: clamp(22px,4vw,62px); }
@@ -377,6 +378,8 @@ body { overflow-x: clip; }
 }
 @media (max-width: 760px) {
   .marketing-nav,.marketing-actions { display: none; }
+  .mobile-sign-in-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 13px; border: 1px solid rgb(var(--c-line) / .7); border-radius: 999px; color: rgb(var(--c-ink)); text-decoration: none; font-size: 12px; font-weight: 600; }
+  .mobile-sign-in-link:focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: 3px; }
   .brand-link { position: static; margin-right: 0; }
   .mobile-menu-toggle { display: grid; position: static; margin-left: auto; transform: none; }
   .mobile-menu-toggle:hover { transform: rotate(8deg); }
