@@ -197,6 +197,7 @@ async function answerStudyDoubt({ messages, mode = 'explain', explanationLanguag
     `Reply in ${explanationLanguage}.`,
     `Mode: ${mode}. In hint mode, give one useful hint and ask the student to try before revealing the full answer. In check mode, assess the student's submitted work, identify the first incorrect step, and praise correct reasoning. In solve mode, provide a checked numbered solution. In explain mode, teach the underlying concept with a small example and a quick check question.`,
     'Use readable maths notation, state assumptions, and never invent unreadable question details. Keep the response clear and actionable. Do not claim certainty when information is missing.',
+    'Write complete sentences in short paragraphs. Use short headings and numbered steps for longer explanations. Never use Markdown tables, pipe-separated rows, raw LaTeX commands, or long unbroken lines. Put equations on their own lines using simple readable notation. End with one brief, relevant closing sentence.',
     context ? `Saved question context:\n${context.slice(0, 10000)}` : '',
   ].filter(Boolean).join('\n');
   const normalized = messages.map((message) => {

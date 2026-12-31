@@ -812,16 +812,13 @@ body { overflow-x: clip; }
 .study-coach-modes { padding-inline: 0; }
 .study-coach-options { border-bottom-color: rgb(var(--c-line) / .42); }
 .study-coach-messages { padding: 16px 4px; scrollbar-width: thin; scrollbar-color: rgb(var(--c-line-strong)) transparent; }
-.study-coach-message { max-width: min(82%,760px); font-size: 14px; line-height: 1.72; }
+.study-coach-message { min-width: 0; max-width: min(82%,760px); overflow-wrap: anywhere; font-size: 14px; line-height: 1.72; }
 .study-coach-message.from-coach { align-self: flex-start; padding: 5px 0 8px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: rgb(var(--c-ink)); }
 .study-coach-message.from-user { border-radius: 18px 18px 5px 18px; }
 .study-coach-message-label { margin-bottom: 6px; color: rgb(var(--c-ink-secondary)); font-size: 10px; letter-spacing: .015em; text-transform: none; }
-.study-coach-structured { color: rgb(var(--c-ink)); }
+.study-coach-structured { min-width: 0; max-width: 100%; overflow-wrap: anywhere; color: rgb(var(--c-ink)); }
 .study-coach-structured p,.study-coach-structured .text-ink-secondary { color: rgb(var(--c-ink)); font-size: 14px; line-height: 1.72; }
-.study-coach-structured .overflow-x-auto { max-width: 100%; overflow-x: auto; padding: 3px 0; border: 0; border-radius: 0; background: transparent; color: #bcecf2; font-size: 13px; line-height: 1.7; white-space: nowrap; }
-.study-coach-structured div[class*='rounded-lg'][class*='border'] { padding: 4px 0; border: 0; border-radius: 0; background: transparent; }
-.study-coach-structured .overflow-x-auto::-webkit-scrollbar { height: 3px; }
-.study-coach-structured .overflow-x-auto::-webkit-scrollbar-thumb { border-radius: 5px; background: rgb(116 184 209 / .45); }
+.study-coach-structured .font-mono { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
 .study-coach-composer { margin: 8px 0 0; padding: 14px 16px 10px; border: 1px solid rgb(var(--c-line-strong) / .58); border-radius: 19px; background: rgb(var(--c-surface) / .92); box-shadow: 0 12px 30px rgb(50 46 35 / .09),inset 0 1px rgb(255 255 255 / .7); }
 .study-coach-compose-row textarea { min-height: 64px; }
 .study-coach-compose-row textarea { border: 0; background: transparent; box-shadow: none; }

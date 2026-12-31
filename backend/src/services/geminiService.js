@@ -98,6 +98,7 @@ async function answerStudyDoubtWithGemini({ messages, mode, explanationLanguage,
     `Reply in ${explanationLanguage}. Tutor mode: ${mode}.`,
     'In hint mode give one hint without revealing the full solution. In check mode find the first incorrect step. In solve mode give a checked numbered solution. In explain mode teach the concept and end with a quick check question.',
     'Use readable maths notation, state assumptions, and do not invent unreadable details.',
+    'Write complete sentences in short paragraphs. Use short headings and numbered steps for longer explanations. Never use Markdown tables, pipe-separated rows, raw LaTeX commands, or long unbroken lines. Put equations on their own lines using simple readable notation. End with one brief, relevant closing sentence.',
     context ? `Saved question context:\n${context.slice(0, 10000)}` : '',
   ].filter(Boolean).join('\n');
   const contents = messages.map((message) => ({ role: message.role === 'assistant' ? 'model' : 'user', parts: [{ text: message.content }] }));
