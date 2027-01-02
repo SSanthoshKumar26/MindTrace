@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ChevronDown, Check, Plus } from 'lucide-react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { FAQ_ITEMS } from '@/data/mockStudyPlans';
 import { useAppStore } from '@/store/useAppStore';
 import { dashboardPathForRole } from '@/utils/roleNavigation';
@@ -13,7 +13,8 @@ function Label({ children }) {
 function StorySection({ className, children, ...props }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { amount: 0.12 });
-  return <motion.section ref={ref} className={className} initial={{ opacity: 0, y: 16 }} animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }} transition={{ duration: 0.5, ease: 'easeOut' }} {...props}>{children}</motion.section>;
+  const reduceMotion = useReducedMotion();
+  return <motion.section ref={ref} className={className} initial={reduceMotion ? false : { opacity: 0, y: 22 }} animate={reduceMotion || isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }} transition={{ duration: reduceMotion ? 0 : 0.68, ease: [0.22, 1, 0.36, 1] }} {...props}>{children}</motion.section>;
 }
 
 export function HomePage() {
@@ -21,6 +22,20 @@ export function HomePage() {
   const startLearningPath = authUser ? dashboardPathForRole(authUser.role) : '/register';
   const [openFaq, setOpenFaq] = useState(FAQ_ITEMS[0]?.id ?? null);
   const [demoStage, setDemoStage] = useState(0);
+  const [heroStep, setHeroStep] = useState(0);
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+    const timer = window.setInterval(() => {
+      setHeroStep((current) => (current + 1) % 3);
+    }, 4600);
+    return () => window.clearInterval(timer);
+  }, [reduceMotion]);
+  const heroLoop = [
+    { num: '01', label: 'Capture', title: 'Keep the attempt intact', detail: 'Save the question and your original working together before the context fades.' },
+    { num: '02', label: 'Diagnose', title: 'Name the real gap', detail: 'Spot whether it was a missing concept, a rushed step, or a slip under pressure.' },
+    { num: '03', label: 'Revisit', title: 'Lock in the recall', detail: 'Return at the right interval so the next similar question feels familiar.' },
+  ];
   const stages = [
     { label: 'The attempt', title: 'A correct idea, lost in the last line.', body: 'You applied the chain rule correctly, then substituted x = 2 before simplifying. The arithmetic slipped.' },
     { label: 'The pattern', title: 'This is the fourth time the final step has cost a mark.', body: 'Across recent practice, your method is sound. The consistent gap is checking each substitution before moving on.' },
@@ -31,7 +46,27 @@ export function HomePage() {
     <StorySection className="home-hero">
       <div className="home-wrap hero-wrap">
         <motion.div className="hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, ease: [.22, 1, .36, 1] }}><Label>A better way to prepare</Label><h1>Your mistakes reveal<br/><em>the path to mastery.</em></h1><p className="hero-lede">Understand your learning patterns, correct your weaknesses, and transform every revision into measurable exam readiness.</p><div className="hero-actions"><Link className="home-button primary" to={startLearningPath}>Start learning <ArrowRight size={16}/></Link><a className="home-button quiet" href="#cycle">Explore the platform <ArrowUpRight size={15}/></a></div><div className="hero-trust"><span className="trust-check"><Check size={13}/></span><span>Built for deliberate practice, calmer revision, and honest progress.</span></div></motion.div>
-        <motion.div className="hero-art" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .12, ease: [.22, 1, .36, 1] }}><figure className="hero-photo"><img src="https://images.pexels.com/photos/6929272/pexels-photo-6929272.jpeg?auto=compress&cs=tinysrgb&w=1500" alt="Student writing notes while studying at a desk" loading="lazy" decoding="async"/><figcaption>Photo by <a href="https://www.pexels.com/photo/student-doing-her-homework-6929272/" target="_blank" rel="noreferrer">Polina Tankilevitch / Pexels</a></figcaption></figure></motion.div>
+        <motion.aside className="hero-trace-ledger" aria-label="Example mistake trace" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}>
+          <div className="ledger-meta">
+            <span>TRACE RECORD</span>
+            <span>CALCULUS &middot; CHAIN RULE</span>
+          </div>
+          <div className="ledger-tabs" role="tablist" aria-label="Trace stages">
+            {heroLoop.map((step, index) => (
+              <button key={step.num} type="button" role="tab" aria-selected={heroStep === index} className={heroStep === index ? 'active' : ''} onClick={() => setHeroStep(index)}>
+                <span>{step.num}</span> {step.label}
+              </button>
+            ))}
+          </div>
+          <motion.div key={heroStep} className="ledger-body" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
+            <h3>{heroLoop[heroStep].title}</h3>
+            <p>{heroLoop[heroStep].detail}</p>
+          </motion.div>
+          <div className="ledger-foot">
+            <span>dy/dx = 2(3x + 1) &rarr; <em>check inner factor</em></span>
+            <span>{heroStep + 1} / {heroLoop.length}</span>
+          </div>
+        </motion.aside>
       </div>
 
     </StorySection>
@@ -44,9 +79,7 @@ export function HomePage() {
 
     <StorySection className="revision-section"><div className="home-wrap revision-layout"><div className="revision-copy"><Label>Revision that adapts</Label><h2>Come back to it<br/>before it <em>fades.</em></h2><p>Revision follows what you remember and what you do not. A difficult recall returns sooner; a secure idea earns more space.</p><Link className="text-link" to="/platform/revision-engine">See how revision adapts <ArrowRight size={15}/></Link></div><div className="revision-list"><article><strong>Try it again soon</strong><p>Give a difficult idea another look while the steps are still familiar.</p></article><article><strong>Leave room to forget</strong><p>Return later so recall becomes part of the practice.</p></article><article><strong>Spend less time on what is secure</strong><p>Let stronger topics make room for the areas that need attention.</p></article></div></div></StorySection>
 
-    <StorySection className="mastery-section"><div className="home-wrap mastery-layout"><div className="mastery-intro"><Label>Chapter progress</Label><h2>Know where the foundations <em>need attention.</em></h2><p>See accuracy, confidence, and unfinished practice together. Follow a difficult question back to the idea it depends on.</p></div><div className="mastery-list"><div><h3>Follow a topic</h3><p>Keep chapters, questions, and related ideas in one place.</p></div><div><h3>Notice what needs work</h3><p>Find a gap before it becomes a last-minute surprise.</p></div><div><h3>Return with a purpose</h3><p>Pick up your next practice session where you left off.</p></div></div></div></StorySection>
-
-    <StorySection className="forecast-section"><div className="home-wrap forecast-layout"><div className="forecast-notes"><h3>Progress comes from the work you do</h3><p>Chapter practice, recall, and revision history all help show what is becoming secure.</p><p>You can see what is improving and choose a useful next step without treating a single score as a promise.</p></div><div className="forecast-copy"><Label>Exam readiness</Label><h2>A clearer picture.<br/><em>One step at a time.</em></h2><p>Bring your learning record together to decide where another focused hour can help most.</p><Link className="text-link" to="/platform/exam-readiness">Explore exam readiness <ArrowRight size={15}/></Link></div></div></StorySection>
+    <StorySection className="mastery-section"><div className="home-wrap unified-progress-layout"><div className="unified-progress-intro"><Label>Foundations &amp; readiness</Label><h2>A clearer picture of where to <em>focus next.</em></h2><p>Chapter practice, recall, and revision history come together in one place — so you can spot fragile foundations early and decide where another focused hour helps most.</p><Link className="text-link" to="/platform/exam-readiness">Explore exam readiness <ArrowRight size={15}/></Link></div><div className="unified-progress-grid"><article><span>01</span><h3>Follow a topic</h3><p>Keep chapters, questions, and related ideas linked in one record.</p></article><article><span>02</span><h3>Notice what needs work</h3><p>Find a gap before it turns into a last-minute surprise.</p></article><article><span>03</span><h3>Return with a purpose</h3><p>Pick up your next session right where recall started to fade.</p></article></div></div></StorySection>
 
     <StorySection className="dna-section"><div className="home-wrap dna-layout"><div className="dna-copy"><Label>Learning patterns</Label><h2>Understand how you get stuck.</h2><p>Repeated mistakes can come from rushing, second-guessing, or losing a step under pressure. Seeing the pattern makes it easier to practise a response that fits.</p><Link className="text-link" to="/intelligence/mistake-dna">Explore learning patterns <ArrowRight size={15}/></Link></div><div className="pattern-stories"><p><strong>A step gets skipped</strong><span>Slow down at the point where your working often changes.</span></p><p><strong>A concept feels uncertain</strong><span>Reconnect the question to the idea beneath it.</span></p><p><strong>A correct method slips</strong><span>Practise the final check until it becomes familiar.</span></p></div></div></StorySection>
 

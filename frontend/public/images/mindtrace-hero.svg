@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1100" fill="none">
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="1800" y2="1100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0b0d10"/>
+      <stop offset=".52" stop-color="#080a0d"/>
+      <stop offset="1" stop-color="#050608"/>
+    </linearGradient>
+    <radialGradient id="blueGlow" cx="0" cy="0" r="1" gradientTransform="matrix(690 420 -520 855 1170 590)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3279ad" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#3279ad" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="510" y1="180" x2="1560" y2="920" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d6e0e1" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#8fa5b4" stop-opacity=".035"/>
+    </linearGradient>
+    <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".65" fill="#d8e7ee" fill-opacity=".2"/>
+    </pattern>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <path fill="url(#room)" d="M0 0h1800v1100H0z"/>
+  <path fill="url(#blueGlow)" d="M0 0h1800v1100H0z"/>
+  <path fill="url(#grain)" opacity=".28" d="M0 0h1800v1100H0z"/>
+
+  <g transform="translate(90 55) scale(.9)">
+  <g opacity=".78" transform="rotate(-7 1090 550)">
+    <rect x="562" y="154" width="1110" height="790" rx="34" fill="url(#paper)" stroke="#d5e4eb" stroke-opacity=".2"/>
+    <path d="M1117 160v778" stroke="#c2d4df" stroke-opacity=".13"/>
+    <path d="M610 276h438M610 326h376M610 376h410M610 426h316M610 476h382M610 526h336M610 576h418M610 626h278M610 676h388M610 726h344M610 776h398M610 826h282" stroke="#d7e3e8" stroke-opacity=".14" stroke-linecap="round" stroke-width="2"/>
+    <path d="M1172 276h418M1172 326h346M1172 376h389M1172 426h303M1172 476h420M1172 526h354M1172 576h392M1172 626h324M1172 676h408M1172 726h352M1172 776h392M1172 826h308" stroke="#d7e3e8" stroke-opacity=".14" stroke-linecap="round" stroke-width="2"/>
+    <text x="610" y="226" fill="#b7cbd8" fill-opacity=".56" font-family="Georgia,serif" font-size="24">working notes / 04</text>
+    <text x="1172" y="226" fill="#b7cbd8" fill-opacity=".56" font-family="Georgia,serif" font-size="24">review path / 02</text>
+  </g>
+
+  <path d="M746 750c118-82 156-18 247-94 71-60 61-149 158-175 95-25 140 44 221-28 51-45 74-110 164-129" stroke="#6ab4eb" stroke-opacity=".3" stroke-width="24" filter="url(#softGlow)"/>
+  <path d="M746 750c118-82 156-18 247-94 71-60 61-149 158-175 95-25 140 44 221-28 51-45 74-110 164-129" stroke="#8cc4ff" stroke-opacity=".68" stroke-width="3"/>
+  <g fill="#0f1b26" stroke="#a4d5ff" stroke-width="3">
+    <circle cx="746" cy="750" r="10"/><circle cx="993" cy="656" r="10"/><circle cx="1151" cy="481" r="10"/><circle cx="1372" cy="453" r="10"/><circle cx="1536" cy="324" r="10"/>
+  </g>
+  <g fill="#a9d7ff" font-family="Arial,sans-serif" font-size="17" letter-spacing="2">
+    <text x="711" y="794">01 / ATTEMPT</text>
+    <text x="962" y="620">02 / CAUSE</text>
+    <text x="1334" y="413">03 / REVISIT</text>
+  </g>
+  <path d="M820 870h690" stroke="#8cc4ff" stroke-opacity=".12"/>
+  </g>
+</svg>

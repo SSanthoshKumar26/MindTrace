@@ -15,6 +15,7 @@ const PRIMARY_LINKS = [
 
 export function MarketingLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 16);
   const theme = useAppStore((s) => s.theme);
   const toggleTheme = useAppStore((s) => s.toggleTheme);
   const authUser = useAppStore((s) => s.authUser);
@@ -22,14 +23,19 @@ export function MarketingLayout() {
   const isHome = location.pathname === '/';
   const isDark = theme === 'dark';
   useEffect(() => setMobileOpen(false), [location.pathname]);
+  useEffect(() => {
+    const updateScrollState = () => setIsScrolled(window.scrollY > 16);
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollState);
+  }, []);
   const homeForUser = authUser?.role === 'parent' ? '/parent/dashboard' : ['platform_admin', 'school_admin'].includes(authUser?.role) ? '/admin/dashboard' : '/app/dashboard';
   const themeControl = <button type="button" className="theme-orbit-toggle" onClick={toggleTheme} aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`} aria-pressed={isDark} title={`Switch to ${isDark ? 'light' : 'dark'} theme`}>
     <span className="theme-orbit-icons"><Sun size={13}/><Moon size={13}/></span><motion.i className="theme-orbit-knob" animate={{ x: isDark ? 27 : 0 }} transition={{ type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] }}><motion.span key={isDark ? 'dark' : 'light'} initial={{ opacity: 0, rotate: -35, scale: 0.75 }} animate={{ opacity: 1, rotate: 0, scale: 1 }} transition={{ duration: 0.18, ease: 'easeOut' }}>{isDark ? <Moon size={12}/> : <Sun size={12}/>}</motion.span></motion.i>
   </button>;
 
   return <div className={cn('marketing-shell', isHome && 'marketing-home-shell')}>
-    <header className={cn('marketing-header', isHome && 'home-header')}><div className="marketing-header-inner">
-      <Link to="/" aria-label="MindTrace home" className="brand-link"><BrandLogo variant={isHome || theme === 'dark' ? 'dark' : 'light'} size="md" /></Link>
+      <header className={cn('marketing-header', isHome && 'home-header', isScrolled && 'is-scrolled')}><div className="marketing-header-inner">
+      <Link to="/" aria-label="MindTrace home" className="brand-link"><BrandLogo variant={theme === 'dark' || isHome || isScrolled ? 'dark' : 'light'} size="md" /></Link>
       <nav className="marketing-nav" aria-label="Primary navigation">{PRIMARY_LINKS.map((item) => <NavLink key={item.path} to={item.path} className={({isActive})=>cn('marketing-nav-link',isActive&&'active')}>{item.label}</NavLink>)}</nav>
       <div className="marketing-actions">{themeControl}{authUser ? <><Link to={homeForUser} className="sign-in-link">{authUser.name}</Link><SignOutButton /></> : <><Link to="/login" className="sign-in-link">Sign in</Link><Link to="/register" className="header-cta">Start learning <ArrowUpRight size={14}/></Link></>}</div>
       <Link to={authUser ? homeForUser : '/login'} className="mobile-sign-in-link">{authUser ? 'Account' : 'Sign in'}</Link>

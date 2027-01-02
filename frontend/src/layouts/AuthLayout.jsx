@@ -1,17 +1,22 @@
 import { Link, Outlet } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { useAppStore } from '@/store/useAppStore';
 
 export function AuthLayout() {
+  const theme = useAppStore((state) => state.theme);
+  const toggleTheme = useAppStore((state) => state.toggleTheme);
+  const isDark = theme === 'dark';
+
   return (
     <div className="auth-shell min-h-screen text-ash grid grid-cols-1 lg:grid-cols-12">
       {/* Left Architectural Index Panel */}
       <aside className="auth-aside hidden lg:flex lg:col-span-5 p-10 xl:p-14 flex-col justify-between relative">
         <div className="flex items-center justify-between">
           <Link to="/">
-            <BrandLogo variant="dark" size="md" showTag />
+            <BrandLogo variant={isDark ? 'dark' : 'light'} size="md" showTag />
           </Link>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-intel">AUTH · GATE</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-intel">STUDY INTELLIGENCE</span>
         </div>
 
         <div className="auth-aside-content flex min-h-0 flex-1 flex-col justify-center space-y-6 py-3 max-w-md">
@@ -20,7 +25,7 @@ export function AuthLayout() {
               Academic Intelligence Console
             </div>
             <h1 className="font-serif text-[42px] leading-[1.06] tracking-[-0.02em] text-ash">
-              Precision study begins with an honest error log.
+              Study with clarity. Prepare with purpose.
             </h1>
           </div>
 
@@ -60,15 +65,27 @@ export function AuthLayout() {
         <div className="flex items-center justify-between">
           <div className="lg:hidden">
             <Link to="/">
-              <BrandLogo variant="dark" size="sm" />
+              <BrandLogo variant={isDark ? 'dark' : 'light'} size="sm" />
             </Link>
           </div>
-          <Link
-            to="/"
-            className="auth-return inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] ml-auto"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Return to Site
-          </Link>
+          <div className="auth-top-actions ml-auto">
+            <button
+              type="button"
+              className="auth-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+              aria-pressed={isDark}
+              title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <Link
+              to="/"
+              className="auth-return inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Return to Site
+            </Link>
+          </div>
         </div>
 
         <div className="auth-form w-full max-w-lg mx-auto my-10">

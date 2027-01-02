@@ -56,7 +56,6 @@ export function LoginPage({ loginRole = 'user' }) {
   return (
     <div className="space-y-6">
       <div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal mb-1.5">AUTH / {loginRole === 'admin' ? 'ADMIN' : loginRole === 'parent' ? 'PARENT' : 'LOGIN'}</div>
         <h2 className="font-serif text-[34px] leading-tight text-charcoal">{loginRole === 'admin' ? 'School administrator sign in.' : loginRole === 'parent' ? 'Parent sign in.' : 'Welcome back to your console.'}</h2>
         <p className="text-xs text-charcoal/70 mt-1.5">{loginRole === 'parent' ? 'Use your parent account to open the Guardian Portal.' : loginRole === 'admin' ? 'Sign in with your administrator account to manage MindTrace.' : 'Sign in securely to continue your study record.'}</p>
       </div>
@@ -74,7 +73,7 @@ export function LoginPage({ loginRole = 'user' }) {
             <Link to="/forgot-password" className="font-mono text-[10px] text-signal hover:underline">Forgot password?</Link>
           </div>
           <div className="relative">
-            <input {...register('password')} type={showPw ? 'text' : 'password'} className={cn(fieldCls, 'pr-10')} placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" />
+            <input {...register('password')} type={showPw ? 'text' : 'password'} autoComplete="current-password" className={cn(fieldCls, 'pr-10')} placeholder="Enter your password" />
             <button type="button" onClick={() => setShowPw((v) => !v)} aria-label="Toggle password visibility" className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal/55 hover:text-charcoal">
               {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -150,7 +149,6 @@ export function RegisterPage() {
   return (
     <div className="space-y-5">
       <div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal mb-1.5">AUTH / REGISTER</div>
         <h2 className="font-serif text-[32px] leading-tight text-charcoal">Create your {accountRole === 'parent' ? 'Parent' : 'Student'} account.</h2>
       </div>
 
@@ -158,8 +156,8 @@ export function RegisterPage() {
         <fieldset>
           <legend className={lblCls}>Account type</legend>
           <div className="grid grid-cols-2 gap-2">
-            {[['student', 'Student'], ['parent', 'Parent']].map(([value, label]) => <label key={value} className={cn('flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition-colors', accountRole === value ? 'border-signal bg-signal/5 text-charcoal' : 'border-charcoal/15 text-charcoal/65 hover:border-signal/40')}>
-              <input type="radio" value={value} {...register('role')} onChange={(event) => setValue('role', event.target.value, { shouldDirty: true, shouldValidate: true })} className="accent-signal" />{label}
+            {[['student', 'Student'], ['parent', 'Parent']].map(([value, label]) => <label key={value} className={cn('auth-role-option flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition-colors', accountRole === value ? 'border-signal bg-signal/5 text-charcoal' : 'border-charcoal/15 text-charcoal/65 hover:border-signal/40')}>
+              <input type="radio" value={value} {...register('role')} onChange={(event) => setValue('role', event.target.value, { shouldDirty: true, shouldValidate: true })} className="auth-role-radio accent-signal" />{label}
             </label>)}
           </div>
           {errors.role && <p className={errCls}>{errors.role.message}</p>}
@@ -235,7 +233,6 @@ export function ForgotPasswordPage() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal mb-1.5">AUTH / RECOVERY</div>
         <h2 className="font-serif text-[32px] text-charcoal">Reset account access.</h2>
       </div>
       {sent ? (
@@ -286,7 +283,6 @@ export function ResetPasswordPage() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal mb-1.5">AUTH / CREDENTIALS</div>
         <h2 className="font-serif text-[32px] text-charcoal">Set a new password.</h2>
       </div>
       {done ? (
@@ -382,7 +378,6 @@ export function VerifyEmailPage() {
         <MailCheck className="w-6 h-6" />
       </div>
       <div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal mb-1.5">AUTH / VERIFICATION</div>
         <h2 className="font-serif text-[32px] text-charcoal">{status === 'verified' ? 'Email verified.' : status === 'verifying' ? 'Checking your code…' : 'Verify your email.'}</h2>
         <p className="text-sm text-charcoal/75 mt-2 leading-relaxed">{message || 'Enter the six-digit code sent to your email. It expires in 10 minutes.'}</p>
       </div>
